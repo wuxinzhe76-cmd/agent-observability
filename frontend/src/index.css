@@ -746,6 +746,17 @@ body::after {
   border-radius: 2px;
 }
 
+/* 根节点的最终输出：放在所有子步骤之后，强调为汇总结果 */
+.waterfall-io.aggregate {
+  border-left-color: rgba(125, 255, 178, 0.55);
+  background: rgba(10, 20, 15, 0.75);
+  margin-bottom: 6px;
+}
+
+.waterfall-io.aggregate .io-label {
+  color: var(--accent);
+}
+
 .io-meta {
   display: flex;
   gap: 6px;
