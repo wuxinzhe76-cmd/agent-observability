@@ -10,6 +10,7 @@ Consumer 把原始 item 按 span_type 分流解析为 ClickHouse 行；其中 ll
 """
 
 import json
+from datetime import datetime
 
 import pytest
 
@@ -98,18 +99,20 @@ def test_parse_trace_serializes_attributes_and_defaults():
         "span_id": "s1",
         "parent_span_id": "",
         "name": "root",
-        "start_time": "2026-07-16T00:00:00",
-        "end_time": "2026-07-16T00:00:01",
+        # ClickHouse 插入要求 DateTime 对象，consumer 在解析阶段完成转换
+        "start_time": datetime(2026, 7, 16, 0, 0, 0),
+        "end_time": datetime(2026, 7, 16, 0, 0, 1),
         "attributes": json.dumps({"model": "gpt-5.4", "nested": {"a": 1}}),
     }
 
 
-def test_parse_trace_missing_optional_fields_uses_empty_defaults():
+def test_parse_trace_missing_optional_fields_uses_defaults():
     row = parse_trace({"trace_id": "t", "span_id": "s"})
     assert row["parent_span_id"] == ""
     assert row["name"] == ""
-    assert row["start_time"] == ""
-    assert row["end_time"] == ""
+    # 缺失时间戳时回退到当前时间，保证 ClickHouse DateTime 列可写入
+    assert isinstance(row["start_time"], datetime)
+    assert isinstance(row["end_time"], datetime)
     assert row["attributes"] == json.dumps({})
 
 

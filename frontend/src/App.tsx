@@ -17,12 +17,17 @@ const navItems = [
   { to: '/leaderboard', label: '排行榜' },
 ]
 
+// 部署路径：本地/服务器为 /agent，GitHub Pages 为 /agent-observability
+const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/'
+const isDemo = import.meta.env.VITE_DEMO_MODE === 'true'
+
 function App() {
   return (
-    <BrowserRouter basename="/agent">
+    <BrowserRouter basename={basename}>
       <div className="app">
         <aside className="sidebar">
           <h1>Agent-Insight</h1>
+          {isDemo && <div className="demo-badge">在线演示 · Mock 数据</div>}
           <nav>
             {navItems.map(({ to, label, end }) => (
               <NavLink

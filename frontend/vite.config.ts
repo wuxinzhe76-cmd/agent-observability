@@ -4,7 +4,8 @@ import path from 'path'
 
 export default defineConfig({
   plugins: [react()],
-  base: '/agent/',
+  // 默认 /agent/（服务器路径）；GitHub Pages 构建时通过 VITE_BASE_PATH 覆盖为 /agent-observability/
+  base: process.env.VITE_BASE_PATH || '/agent/',
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),

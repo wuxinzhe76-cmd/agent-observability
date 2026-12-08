@@ -1,8 +1,24 @@
 # AI Agent 可观测性系统 (Agent-Insight)
 
+[![CI](https://github.com/wuxinzhe76-cmd/agent-observability/actions/workflows/ci.yml/badge.svg)](https://github.com/wuxinzhe76-cmd/agent-observability/actions/workflows/ci.yml)
+[![Deploy Demo](https://github.com/wuxinzhe76-cmd/agent-observability/actions/workflows/pages.yml/badge.svg)](https://github.com/wuxinzhe76-cmd/agent-observability/actions/workflows/pages.yml)
+
 一个轻量级但具备高并发扩展能力的 AI Agent 可观测性基础设施原型。
 
 > 本项目是一个完整的 AI Agent 可观测性系统，涵盖从 SDK 自动埋点、数据采集存储到 Dashboard 可视化的全链路，可作为简历项目展示。
+
+## 在线演示
+
+- Dashboard 演示地址：<https://wuxinzhe76-cmd.github.io/agent-observability/>
+- 演示模式使用内置 Mock 数据（`VITE_DEMO_MODE=true`），无需启动 Kafka / ClickHouse 即可浏览 7 个页面
+- 本地体验演示模式：
+
+```bash
+cd frontend
+npm install
+VITE_DEMO_MODE=true VITE_BASE_PATH=/ npm run build
+npm run preview
+```
 
 ## 系统架构图
 
@@ -78,6 +94,9 @@
 
 ```
 agent-observability/
+├── .github/workflows/
+│   ├── ci.yml                      # CI：SDK 测试 + 后端测试 + 前端构建
+│   └── pages.yml                   # 部署 Mock 演示版到 GitHub Pages
 ├── docker-compose.yml              # Docker 编排 (Kafka + ClickHouse)
 ├── .env.example                    # 环境变量示例（API Key 等）
 ├── docker/
