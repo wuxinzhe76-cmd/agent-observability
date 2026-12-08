@@ -63,13 +63,14 @@ function MetricsCompare() {
         <h3>平均 Prefill 延迟 (ms)</h3>
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={metrics}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#272a35" />
-            <XAxis dataKey="model_name" stroke="#71717a" />
-            <YAxis stroke="#71717a" />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(150,255,205,0.09)" />
+            <XAxis dataKey="model_name" stroke="#7d968c" tick={{ fontSize: 11, fontFamily: 'monospace' }} />
+            <YAxis stroke="#7d968c" tick={{ fontSize: 11, fontFamily: 'monospace' }} />
             <Tooltip
-              contentStyle={{ background: '#161822', border: '1px solid #272a35', borderRadius: 8 }}
+              contentStyle={{ background: '#0e1614', border: '1px solid rgba(150,255,205,0.22)', borderRadius: 2, fontFamily: 'monospace', fontSize: 11 }}
+              labelStyle={{ color: '#7dffb2' }}
             />
-            <Bar dataKey="avg_prefill_ms" fill="#6366f1" name="Prefill (ms)" />
+            <Bar dataKey="avg_prefill_ms" fill="#7dffb2" name="Prefill (ms)" />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -78,13 +79,14 @@ function MetricsCompare() {
         <h3>平均 Decode 速度 (TPS - tokens/s)</h3>
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={metrics}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#272a35" />
-            <XAxis dataKey="model_name" stroke="#71717a" />
-            <YAxis stroke="#71717a" />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(150,255,205,0.09)" />
+            <XAxis dataKey="model_name" stroke="#7d968c" tick={{ fontSize: 11, fontFamily: 'monospace' }} />
+            <YAxis stroke="#7d968c" tick={{ fontSize: 11, fontFamily: 'monospace' }} />
             <Tooltip
-              contentStyle={{ background: '#161822', border: '1px solid #272a35', borderRadius: 8 }}
+              contentStyle={{ background: '#0e1614', border: '1px solid rgba(150,255,205,0.22)', borderRadius: 2, fontFamily: 'monospace', fontSize: 11 }}
+              labelStyle={{ color: '#59e3ff' }}
             />
-            <Bar dataKey="avg_tps" fill="#8b5cf6" name="TPS" />
+            <Bar dataKey="avg_tps" fill="#59e3ff" name="TPS" />
           </BarChart>
         </ResponsiveContainer>
       </div>

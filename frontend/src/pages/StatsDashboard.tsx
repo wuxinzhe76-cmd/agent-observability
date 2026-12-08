@@ -6,7 +6,7 @@ import {
 import type { LlmMetric, ApiResponse, ChartData } from '../types'
 
 const API_BASE = '/agent-api/v1'
-const COLORS = ['#6366f1', '#8b5cf6', '#a855f7', '#d946ef', '#ec4899', '#f43f5e']
+const COLORS = ['#7dffb2', '#59e3ff', '#ffc46b', '#c7a6ff', '#ff7a7a', '#9be564']
 
 function StatsDashboard() {
   const [metrics, setMetrics] = useState<LlmMetric[]>([])
@@ -87,13 +87,13 @@ function StatsDashboard() {
         <h3>Token 分布 (Input vs Output)</h3>
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={tokenDistribution}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#272a35" />
-            <XAxis dataKey="name" stroke="#71717a" />
-            <YAxis stroke="#71717a" />
-            <Tooltip contentStyle={{ background: '#161822', border: '1px solid #272a35', borderRadius: 8 }} />
-            <Legend />
-            <Bar dataKey="input" fill="#6366f1" name="Input Tokens" stackId="a" />
-            <Bar dataKey="output" fill="#8b5cf6" name="Output Tokens" stackId="a" />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(150,255,205,0.09)" />
+            <XAxis dataKey="name" stroke="#7d968c" tick={{ fontSize: 11, fontFamily: 'monospace' }} />
+            <YAxis stroke="#7d968c" tick={{ fontSize: 11, fontFamily: 'monospace' }} />
+            <Tooltip contentStyle={{ background: '#0e1614', border: '1px solid rgba(150,255,205,0.22)', borderRadius: 2, fontFamily: 'monospace', fontSize: 11 }} labelStyle={{ color: '#7dffb2' }} />
+            <Legend wrapperStyle={{ fontFamily: 'monospace', fontSize: 11, color: '#7d968c' }} />
+            <Bar dataKey="input" fill="#7dffb2" name="Input Tokens" stackId="a" />
+            <Bar dataKey="output" fill="#59e3ff" name="Output Tokens" stackId="a" />
           </BarChart>
         </ResponsiveContainer>
       </div>
@@ -108,9 +108,9 @@ function StatsDashboard() {
               cx="50%"
               cy="50%"
               labelLine={false}
-              label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+              label={({ name, percent }) => `${name}: ${((percent ?? 0) * 100).toFixed(0)}%`}
               outerRadius={100}
-              fill="#8884d8"
+              fill="#7dffb2"
               dataKey="value"
             >
               {costDistribution.map((_, index) => (
@@ -118,7 +118,8 @@ function StatsDashboard() {
               ))}
             </Pie>
             <Tooltip
-              contentStyle={{ background: '#161822', border: '1px solid #272a35', borderRadius: 8 }}
+              contentStyle={{ background: '#0e1614', border: '1px solid rgba(150,255,205,0.22)', borderRadius: 2, fontFamily: 'monospace', fontSize: 11 }}
+              labelStyle={{ color: '#7dffb2' }}
               formatter={(value: number) => `$${value.toFixed(4)}`}
             />
           </PieChart>
@@ -130,14 +131,15 @@ function StatsDashboard() {
         <h3>性能指标对比</h3>
         <ResponsiveContainer width="100%" height={300}>
           <LineChart data={metrics}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#272a35" />
-            <XAxis dataKey="model_name" stroke="#71717a" />
-            <YAxis stroke="#71717a" />
-            <Tooltip contentStyle={{ background: '#161822', border: '1px solid #272a35', borderRadius: 8 }} />
-            <Legend />
-            <Line type="monotone" dataKey="avg_prefill_ms" stroke="#6366f1" name="Prefill (ms)" />
-            <Line type="monotone" dataKey="avg_decode_ms" stroke="#8b5cf6" name="Decode (ms)" />
-            <Line type="monotone" dataKey="avg_tps" stroke="#a855f7" name="TPS" yAxisId="right" />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(150,255,205,0.09)" />
+            <XAxis dataKey="model_name" stroke="#7d968c" tick={{ fontSize: 11, fontFamily: 'monospace' }} />
+            <YAxis yAxisId="left" stroke="#7d968c" tick={{ fontSize: 11, fontFamily: 'monospace' }} />
+            <YAxis yAxisId="right" orientation="right" stroke="#ffc46b" tick={{ fontSize: 11, fontFamily: 'monospace' }} />
+            <Tooltip contentStyle={{ background: '#0e1614', border: '1px solid rgba(150,255,205,0.22)', borderRadius: 2, fontFamily: 'monospace', fontSize: 11 }} labelStyle={{ color: '#7dffb2' }} />
+            <Legend wrapperStyle={{ fontFamily: 'monospace', fontSize: 11, color: '#7d968c' }} />
+            <Line type="monotone" dataKey="avg_prefill_ms" stroke="#7dffb2" name="Prefill (ms)" yAxisId="left" />
+            <Line type="monotone" dataKey="avg_decode_ms" stroke="#59e3ff" name="Decode (ms)" yAxisId="left" />
+            <Line type="monotone" dataKey="avg_tps" stroke="#ffc46b" name="TPS" yAxisId="right" />
           </LineChart>
         </ResponsiveContainer>
       </div>

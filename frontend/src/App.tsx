@@ -8,13 +8,13 @@ import SessionList from './pages/SessionList'
 import Leaderboard from './pages/Leaderboard'
 
 const navItems = [
-  { to: '/', label: '链路跟踪', end: true },
-  { to: '/timeline', label: '时间线' },
-  { to: '/prompt-replay', label: 'Prompt 回放' },
-  { to: '/sessions', label: 'Session 会话' },
-  { to: '/metrics', label: '模型效能对比' },
-  { to: '/stats', label: '统计分析' },
-  { to: '/leaderboard', label: '排行榜' },
+  { to: '/', label: '链路跟踪', index: '01', end: true },
+  { to: '/timeline', label: '时间线', index: '02' },
+  { to: '/prompt-replay', label: 'Prompt 回放', index: '03' },
+  { to: '/sessions', label: 'Session 会话', index: '04' },
+  { to: '/metrics', label: '模型效能对比', index: '05' },
+  { to: '/stats', label: '统计分析', index: '06' },
+  { to: '/leaderboard', label: '排行榜', index: '07' },
 ]
 
 // 部署路径：本地/服务器为 /agent，GitHub Pages 为 /agent-observability
@@ -26,22 +26,45 @@ function App() {
     <BrowserRouter basename={basename}>
       <div className="app">
         <aside className="sidebar">
-          <h1>Agent-Insight</h1>
+          <div className="brand">
+            <div className="brand-mark">AI</div>
+            <div className="brand-text">
+              <h1>Agent-Insight</h1>
+              <p>Telemetry Console</p>
+            </div>
+          </div>
           {isDemo && <div className="demo-badge">在线演示 · Mock 数据</div>}
           <nav>
-            {navItems.map(({ to, label, end }) => (
+            {navItems.map(({ to, label, index, end }) => (
               <NavLink
                 key={to}
                 to={to}
                 end={end}
                 className={({ isActive }) => isActive ? 'active' : ''}
               >
+                <span className="nav-index">{index}</span>
                 {label}
               </NavLink>
             ))}
           </nav>
+          <div className="sidebar-footer">
+            <span className="pulse-dot" />
+            {isDemo ? 'Mock Pipeline' : 'Pipeline Live'}
+          </div>
         </aside>
         <main className="main-content">
+          <header className="console-bar">
+            <div className="crumbs">
+              OPS / <span>Realtime Telemetry</span>
+            </div>
+            <div className="console-status">
+              <span className="live-pill">
+                <span className="pulse-dot" />
+                {isDemo ? 'Mock Feed' : 'Live Feed'}
+              </span>
+              <span>v0.3.1</span>
+            </div>
+          </header>
           <Routes>
             <Route path="/" element={<TraceView />} />
             <Route path="/timeline" element={<Timeline />} />
