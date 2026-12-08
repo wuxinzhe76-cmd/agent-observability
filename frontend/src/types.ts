@@ -125,12 +125,19 @@ export type LeaderboardItem = SlowestToolItem | MostTokensItem | MostFailedItem
 // ============================================================
 
 export interface WaterfallItem {
+  spanId: string
   name: string
   type: 'trace' | 'llm' | 'tool' | 'memory'
   depth: number
   offsetPercent: number
   durationPercent: number
   durationMs: number
+  status?: string
+  model?: string
+  /** 链路节点输入（Prompt / Tool 入参 / 用户 Query），只保留有用内容 */
+  input?: string
+  /** 链路节点输出（Response / Tool 结果 / AI 回复），只保留有用内容 */
+  output?: string
 }
 
 export interface TimelineItem {

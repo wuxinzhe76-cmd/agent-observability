@@ -10,7 +10,7 @@ import Leaderboard from './pages/Leaderboard'
 const navItems = [
   { to: '/', label: '链路跟踪', index: '01', end: true },
   { to: '/timeline', label: '时间线', index: '02' },
-  { to: '/prompt-replay', label: 'Prompt 回放', index: '03' },
+  { to: '/prompt-replay', label: 'Prompt 记录', index: '03' },
   { to: '/sessions', label: 'Session 会话', index: '04' },
   { to: '/metrics', label: '模型效能对比', index: '05' },
   { to: '/stats', label: '统计分析', index: '06' },

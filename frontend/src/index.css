@@ -634,19 +634,22 @@ body::after {
   padding: 22px 24px 10px;
 }
 
-.waterfall-item {
-  display: flex;
-  align-items: center;
-  margin-bottom: 9px;
-  font-size: 12px;
+.waterfall-row {
+  margin-bottom: 10px;
   animation: rise 0.5s ease both;
 }
 
-.waterfall-item:nth-child(2) { animation-delay: 0.04s; }
-.waterfall-item:nth-child(3) { animation-delay: 0.08s; }
-.waterfall-item:nth-child(4) { animation-delay: 0.12s; }
-.waterfall-item:nth-child(5) { animation-delay: 0.16s; }
-.waterfall-item:nth-child(6) { animation-delay: 0.2s; }
+.waterfall-row:nth-child(2) { animation-delay: 0.04s; }
+.waterfall-row:nth-child(3) { animation-delay: 0.08s; }
+.waterfall-row:nth-child(4) { animation-delay: 0.12s; }
+.waterfall-row:nth-child(5) { animation-delay: 0.16s; }
+.waterfall-row:nth-child(6) { animation-delay: 0.2s; }
+
+.waterfall-item {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+}
 
 .waterfall-label {
   width: 220px;
@@ -728,6 +731,84 @@ body::after {
   font-size: 11px;
   margin-left: 10px;
   font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   Trace Input / Output（只展示每个节点的有用内容）
+   ============================================================ */
+
+.waterfall-io {
+  margin: 6px 0 0 232px;
+  padding: 10px 12px;
+  background: rgba(8, 14, 12, 0.6);
+  border: 1px solid var(--line);
+  border-left: 2px solid rgba(89, 227, 255, 0.35);
+  border-radius: 2px;
+}
+
+.io-meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.io-tag {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.io-tag.model {
+  color: var(--cyan);
+  background: rgba(89, 227, 255, 0.06);
+  border-color: rgba(89, 227, 255, 0.25);
+}
+
+.io-tag.ok {
+  color: var(--accent);
+  background: rgba(125, 255, 178, 0.06);
+  border-color: rgba(125, 255, 178, 0.25);
+}
+
+.io-tag.error {
+  color: var(--danger);
+  background: rgba(255, 122, 122, 0.08);
+  border-color: rgba(255, 122, 122, 0.3);
+}
+
+.io-block + .io-block {
+  margin-top: 8px;
+}
+
+.io-label {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--dim);
+  margin-bottom: 4px;
+}
+
+.io-text {
+  background: #060a09;
+  border: 1px solid rgba(150, 255, 205, 0.08);
+  border-radius: 2px;
+  padding: 10px 12px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.65;
+  color: #c7d9d1;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 180px;
+  overflow-y: auto;
 }
 
 /* ============================================================
@@ -936,6 +1017,7 @@ body::after {
 .prompt-tokens,
 .prompt-latency,
 .prompt-stream,
+.prompt-trace,
 .tool-type,
 .tool-duration {
   font-family: var(--font-mono);
@@ -945,6 +1027,10 @@ body::after {
   border: 1px solid rgba(150, 255, 205, 0.08);
   padding: 2px 7px;
   border-radius: 2px;
+}
+
+.prompt-trace {
+  color: var(--dim);
 }
 
 .prompt-stream {
@@ -1200,6 +1286,10 @@ body::after {
 
   .waterfall-label {
     width: 130px;
+  }
+
+  .waterfall-io {
+    margin-left: 12px;
   }
 }
 
