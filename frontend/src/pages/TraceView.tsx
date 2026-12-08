@@ -7,18 +7,17 @@ import type {
 
 const API_BASE = '/agent-api/v1'
 
-/** 树形渲染节点：保留瀑布图定位信息，并携带子 Span */
-interface RenderSpan extends WaterfallItem {
-  children: RenderSpan[]
-  isRoot: boolean
+/** 带有 children 的 span 树节点 */
+interface SpanNode extends Trace {
+  children: SpanNode[]
 }
 
 /**
  * 链路跟踪页
  * <p>
- * 一条链路 = 一次用户 Query（面试开始/回答、RAG 问答、QuickAsk）。
- * 展示顺序遵循真实执行顺序：节点输入 → 子步骤（Tool/LLM）→ 节点输出，
- * 根节点的最终结果放在所有子步骤之后，避免"结果出现在 Prompt 之前"的错觉。
+ * 一条链路 = 一次用户 Query（面试开始/回答、RAG 问答、QuickAsk），
+ * 不再包含登录等普通 HTTP 请求。
+ * 每个 Span 展示其输入与输出，只保留有用内容，不展示原始属性表。
  */
 function TraceView() {
   const [selectedTrace, setSelectedTrace] = useState<string | null>(null)
@@ -48,7 +47,7 @@ function TraceView() {
       .catch(err => console.error('Failed to load trace detail:', err))
   }, [selectedTrace])
 
-  const tree = buildTraceTree(traces)
+  const waterfallData = buildWaterfall(traces)
 
   return (
     <div>
@@ -74,81 +73,58 @@ function TraceView() {
         <div className="loading">请选择一条用户 Query 链路查看瀑布图</div>
       ) : (
         <div className="waterfall">
-          {tree.length === 0 ? (
+          {waterfallData.length === 0 ? (
             <div className="loading">暂无数据</div>
           ) : (
-            tree.map(node => <SpanNodeView key={node.spanId} node={node} />)
+            waterfallData.map(item => (
+              <div className="waterfall-row" key={item.spanId}>
+                <div className="waterfall-item">
+                  <div className="waterfall-label" title={item.name}>
+                    {'  '.repeat(item.depth)}{item.name}
+                  </div>
+                  <div className="waterfall-bar-container">
+                    <div
+                      className={`waterfall-bar ${item.type}`}
+                      style={{
+                        left: `${item.offsetPercent}%`,
+                        width: `${Math.max(item.durationPercent, 2)}%`,
+                      }}
+                    >
+                      {item.durationPercent > 10 ? `${item.durationMs.toFixed(0)}ms` : ''}
+                    </div>
+                  </div>
+                  <div className="waterfall-duration">{item.durationMs.toFixed(1)}ms</div>
+                </div>
+
+                {(item.input || item.output) && (
+                  <div className="waterfall-io">
+                    <div className="io-meta">
+                      {item.model && <span className="io-tag model">{item.model}</span>}
+                      {item.status && (
+                        <span className={`io-tag ${item.status === 'FAILURE' ? 'error' : 'ok'}`}>
+                          {item.status}
+                        </span>
+                      )}
+                    </div>
+                    {item.input && (
+                      <div className="io-block">
+                        <span className="io-label">输入</span>
+                        <pre className="io-text">{formatContent(item.input)}</pre>
+                      </div>
+                    )}
+                    {item.output && (
+                      <div className="io-block">
+                        <span className="io-label">输出</span>
+                        <pre className="io-text">{formatContent(item.output)}</pre>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            ))
           )}
         </div>
       )}
-    </div>
-  )
-}
-
-/**
- * 递归渲染一个 Span：
- * 1. 节点行 + 输入；
- * 2. 子步骤（按开始时间顺序）；
- * 3. 节点输出（根节点标记为最终汇总输出）。
- */
-function SpanNodeView({ node }: { node: RenderSpan }) {
-  const meta = (
-    <div className="io-meta">
-      {node.model && <span className="io-tag model">{node.model}</span>}
-      {node.status && (
-        <span className={`io-tag ${node.status === 'FAILURE' ? 'error' : 'ok'}`}>
-          {node.status}
-        </span>
-      )}
-    </div>
-  )
-
-  return (
-    <>
-      <div className="waterfall-row">
-        <div className="waterfall-item">
-          <div className="waterfall-label" title={node.name}>
-            {'  '.repeat(node.depth)}{node.name}
-          </div>
-          <div className="waterfall-bar-container">
-            <div
-              className={`waterfall-bar ${node.type}`}
-              style={{
-                left: `${node.offsetPercent}%`,
-                width: `${Math.max(node.durationPercent, 2)}%`,
-              }}
-            >
-              {node.durationPercent > 10 ? `${node.durationMs.toFixed(0)}ms` : ''}
-            </div>
-          </div>
-          <div className="waterfall-duration">{node.durationMs.toFixed(1)}ms</div>
-        </div>
-
-        {(node.input || node.output) && (
-          <div className="waterfall-io">
-            {meta}
-            {node.input && <IoBlock label="输入" text={node.input} />}
-          </div>
-        )}
-      </div>
-
-      {node.children.map(child => <SpanNodeView key={child.spanId} node={child} />)}
-
-      {node.output && (
-        <div className={`waterfall-io${node.isRoot ? ' aggregate' : ''}`}>
-          <IoBlock label={node.isRoot ? '最终输出（汇总）' : '输出'} text={node.output} />
-        </div>
-      )}
-    </>
-  )
-}
-
-/** 统一的输入/输出文本块，只展示有用内容 */
-function IoBlock({ label, text }: { label: string; text: string }) {
-  return (
-    <div className="io-block">
-      <span className="io-label">{label}</span>
-      <pre className="io-text">{formatContent(text)}</pre>
     </div>
   )
 }
@@ -191,17 +167,10 @@ function formatContent(text: string): string {
   }
 }
 
-/**
- * 构建 Span 树（按 start_time 正序），并计算瀑布图定位。
- * 子 Span 顺序 = 实际开始时间顺序，保证 Tool 在 LLM 之前/之后与真实执行一致。
- */
-function buildTraceTree(traces: Trace[]): RenderSpan[] {
+function buildWaterfall(traces: Trace[]): WaterfallItem[] {
   if (traces.length === 0) return []
 
-  const sorted = [...traces].sort(
-    (a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime(),
-  )
-  const times = sorted.flatMap(t => [
+  const times = traces.flatMap(t => [
     new Date(t.start_time).getTime(),
     new Date(t.end_time).getTime(),
   ])
@@ -209,55 +178,63 @@ function buildTraceTree(traces: Trace[]): RenderSpan[] {
   const globalEnd = Math.max(...times)
   const totalDuration = globalEnd - globalStart || 1
 
-  const spanMap = new Map<string, RenderSpan>()
-  sorted.forEach(t => {
-    const start = new Date(t.start_time).getTime()
-    const end = new Date(t.end_time).getTime()
-    const durationMs = end - start
-    const attrs = parseAttributes(t.attributes)
-
-    let type: WaterfallItem['type'] = 'trace'
-    if (t.name === 'llm_call' || t.name === 'llm_metrics' || attrs.model || attrs.model_name) type = 'llm'
-    else if (t.name?.startsWith('tool:') || t.name?.includes('tool')) type = 'tool'
-
-    const input = typeof attrs.input === 'string' ? attrs.input : ''
-    const output = typeof attrs.output === 'string' ? attrs.output : ''
-    const model = typeof attrs.model === 'string' ? attrs.model : undefined
-    const status = typeof attrs.error === 'string' && attrs.error
-      ? 'FAILURE'
-      : (typeof attrs.status === 'string' ? attrs.status : undefined)
-
-    spanMap.set(t.span_id, {
-      spanId: t.span_id,
-      name: t.name || 'unknown',
-      type,
-      depth: 0,
-      offsetPercent: ((start - globalStart) / totalDuration) * 100,
-      durationPercent: (durationMs / totalDuration) * 100,
-      durationMs,
-      status,
-      model,
-      input,
-      output,
-      children: [],
-      isRoot: true,
-    })
+  const spanMap = new Map<string, SpanNode>()
+  traces.forEach(t => {
+    spanMap.set(t.span_id, { ...t, children: [] })
   })
 
-  const roots: RenderSpan[] = []
-  sorted.forEach(t => {
-    const node = spanMap.get(t.span_id)!
+  const roots: SpanNode[] = []
+  traces.forEach(t => {
+    const span = spanMap.get(t.span_id)!
     if (t.parent_span_id && spanMap.has(t.parent_span_id)) {
-      const parent = spanMap.get(t.parent_span_id)!
-      node.depth = parent.depth + 1
-      node.isRoot = false
-      parent.children.push(node)
+      spanMap.get(t.parent_span_id)!.children.push(span)
     } else {
-      roots.push(node)
+      roots.push(span)
     }
   })
 
-  return roots
+  const result: WaterfallItem[] = []
+
+  function flatten(spans: SpanNode[], depth: number): void {
+    spans.forEach(span => {
+      const start = new Date(span.start_time).getTime()
+      const end = new Date(span.end_time).getTime()
+      const durationMs = end - start
+      const offsetPercent = ((start - globalStart) / totalDuration) * 100
+      const durationPercent = (durationMs / totalDuration) * 100
+
+      const attrs = parseAttributes(span.attributes)
+      let type: WaterfallItem['type'] = 'trace'
+      if (span.name === 'llm_call' || span.name === 'llm_metrics' || attrs.model || attrs.model_name) type = 'llm'
+      else if (span.name?.startsWith('tool:') || span.name?.includes('tool')) type = 'tool'
+
+      const input = typeof attrs.input === 'string' ? attrs.input : ''
+      const output = typeof attrs.output === 'string' ? attrs.output : ''
+      const model = typeof attrs.model === 'string' ? attrs.model : undefined
+      const status = typeof attrs.error === 'string' && attrs.error
+        ? 'FAILURE'
+        : (typeof attrs.status === 'string' ? attrs.status : undefined)
+
+      result.push({
+        spanId: span.span_id,
+        name: span.name || 'unknown',
+        type,
+        depth,
+        offsetPercent,
+        durationPercent,
+        durationMs,
+        status,
+        model,
+        input,
+        output,
+      })
+
+      flatten(span.children, depth + 1)
+    })
+  }
+
+  flatten(roots, 0)
+  return result
 }
 
 export default TraceView
