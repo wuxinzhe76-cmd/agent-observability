@@ -35,6 +35,8 @@ jobs:
         env:
           VITE_DEMO_MODE: 'true'
           VITE_BASE_PATH: '/agent-observability/'
+      - name: 生成 SPA 回退页（支持 /stats 等深链接直接访问）
+        run: cp dist/index.html dist/404.html
       - uses: actions/configure-pages@v5
         with:
           # 仓库未启用 Pages 时自动开启（Source 使用 GitHub Actions）
