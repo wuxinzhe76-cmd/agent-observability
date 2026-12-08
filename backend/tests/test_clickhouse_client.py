@@ -366,7 +366,7 @@ async def test_leaderboard_most_failed_has_having_clause():
 
 
 def test_get_client_caches_singleton(monkeypatch):
-    ch._client = None  # 重置模块级缓存
+    ch._local.client = None  # 重置线程本地缓存
     fake = MagicMock()
     monkeypatch.setattr(
         "app.clickhouse.client.SyncClient", lambda **kwargs: fake
@@ -375,4 +375,4 @@ def test_get_client_caches_singleton(monkeypatch):
     c2 = get_client()
     assert c1 is c2 is fake
     # 复位避免污染其他用例
-    ch._client = None
+    ch._local.client = None

@@ -3,6 +3,7 @@ ClickHouse 客户端 - 负责数据写入和查询
 
 设计要点：
   - 同步 clickhouse-driver 通过 asyncio.to_thread 包装为非阻塞调用（3.10+）
+  - Client 非线程安全：按线程缓存独立连接，避免并发查询/写入互相踩踏
   - 所有 SQL 均参数化，杜绝注入
   - 通过 _TableSpec 注册表描述表 schema，insert_/query_ 函数统一走通用路径，
     新增表只需在 _SPECS 中加一项，无需复制粘贴模板代码
@@ -10,6 +11,7 @@ ClickHouse 客户端 - 负责数据写入和查询
 
 import asyncio
 import logging
+import threading
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -20,21 +22,27 @@ from ..config import settings
 
 logger = logging.getLogger(__name__)
 
-_client: Optional[SyncClient] = None
+# clickhouse-driver 的同步 Client 是单连接、非线程安全的。
+# 查询和写入都通过 asyncio.to_thread 跑在线程池里，如果共用一个 Client，
+# 并发请求（例如前端同时拉 traces/prompts/tool-calls）会互相踩踏，
+# 表现为随机返回空列表或插入失败。这里改为线程本地连接：
+# 同一线程复用连接，不同线程各自持有独立连接。
+_local = threading.local()
 
 
 def get_client() -> SyncClient:
-    """获取 ClickHouse 客户端（单例）"""
-    global _client
-    if _client is None:
-        _client = SyncClient(
+    """获取当前线程的 ClickHouse 客户端"""
+    client = getattr(_local, "client", None)
+    if client is None:
+        client = SyncClient(
             host=settings.clickhouse_host,
             port=settings.clickhouse_port,
             database=settings.clickhouse_database,
             user=settings.clickhouse_user,
             password=settings.clickhouse_password,
         )
-    return _client
+        _local.client = client
+    return client
 
 
 # ---------------------------------------------------------------------------
