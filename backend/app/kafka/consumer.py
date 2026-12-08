@@ -7,6 +7,7 @@ Kafka 消费者 - 消费原始日志并写入 ClickHouse
 import asyncio
 import json
 import logging
+import time
 from datetime import datetime
 from typing import Any, Dict, List
 
@@ -92,7 +93,8 @@ async def consume_loop() -> None:
         "session": (insert_sessions, flush_sessions),
     }
 
-    FLUSH_INTERVAL = 5.0  # poll 超时：唤醒循环重新检查批量阈值（本身不强制刷新）
+    FLUSH_INTERVAL = 5.0  # poll 超时：唤醒循环重新检查批量阈值
+    last_flush = time.monotonic()
 
     try:
         while True:
@@ -127,7 +129,7 @@ async def consume_loop() -> None:
             except asyncio.TimeoutError:
                 pass  # 超时仅唤醒循环，下方仍按批量阈值判断是否刷新
 
-            # 批量刷新：仅当达到 BATCH_SIZE 阈值时触发；未达阈值的残留数据在 finally 中关闭时刷新
+            # 批量刷新：达到批量阈值立即写
             for key, batch in batches.items():
                 if len(batch) >= BATCH_SIZE:
                     try:
@@ -135,6 +137,20 @@ async def consume_loop() -> None:
                     except Exception as e:
                         logger.error(f"Flush {key} failed: {e}")
                     batches[key] = []
+
+            # 定时刷新：低流量场景下（如只上报 1 条 llm_metrics）
+            # 不能等攒满 BATCH_SIZE，否则数据会一直留在内存里
+            now = time.monotonic()
+            if now - last_flush >= FLUSH_INTERVAL:
+                for key, batch in batches.items():
+                    if not batch:
+                        continue
+                    try:
+                        await flush_map[key][1](batch)
+                    except Exception as e:
+                        logger.error(f"Timed flush {key} failed: {e}")
+                    batches[key] = []
+                last_flush = now
 
     except asyncio.CancelledError:
         logger.info("Consumer loop cancelled")
