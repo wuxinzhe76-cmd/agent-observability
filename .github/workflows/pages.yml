@@ -36,6 +36,9 @@ jobs:
           VITE_DEMO_MODE: 'true'
           VITE_BASE_PATH: '/agent-observability/'
       - uses: actions/configure-pages@v5
+        with:
+          # 仓库未启用 Pages 时自动开启（Source 使用 GitHub Actions）
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/dist
